@@ -21052,6 +21052,7 @@ components:
           - saudi/gpt-oss-120b
           - saudi/glm-5.3-flash
           - saudi/qwen3.6-27b
+          - saudi/qwen3.8-27b
         systemPrompt:
           anyOf:
           - type: string
@@ -21104,6 +21105,7 @@ components:
             enum:
             - saudi/hamsa_stt
             - saudi/whisper-large-v3
+            - saudi/whisper-large-v3-turbo
           - type: 'null'
         language:
           anyOf:
@@ -21139,6 +21141,7 @@ components:
           - Sami
           - Tamer
           - Alia
+          - Amira
           - Dima
           - Fares
           - Gannat
