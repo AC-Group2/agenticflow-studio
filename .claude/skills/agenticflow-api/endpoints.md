@@ -235,7 +235,7 @@ Full request/response schemas: grep `openapi.yaml` in this skill directory for t
 |---|---|---|
 | POST | `/messaging/media` | [Upload media](https://docs.agenticflow.studio/docs/api-reference/messaging/media/uploadMessagingMedia) |
 
-## Widget - Admin (38 endpoints)
+## Widget - Admin (40 endpoints)
 
 | Method | Path | Summary |
 |---|---|---|
@@ -268,6 +268,8 @@ Full request/response schemas: grep `openapi.yaml` in this skill directory for t
 | POST | `/widget/admin/widgets/{widget_id}/rotate-identity-secret` | [Rotate identity secret](https://docs.agenticflow.studio/docs/api-reference/widgets/widgets/rotateWidgetIdentitySecret) |
 | POST | `/widget/admin/widgets/{widget_id}/rotate-identity-token-secret` | [Generate or rotate the identity token secret](https://docs.agenticflow.studio/docs/api-reference/widgets/widgets/rotateWidgetIdentityTokenSecret) |
 | POST | `/widget/admin/widgets/{widget_id}/rotate-webhook-secret` | [Rotate webhook secret](https://docs.agenticflow.studio/docs/api-reference/widgets/widgets/rotateWidgetWebhookSecret) |
+| GET | `/widget/admin/widgets/{widget_id}/survey-responses` | [List survey responses](https://docs.agenticflow.studio/docs/api-reference/widgets/surveys/widgetListSurveyResponses) |
+| GET | `/widget/admin/widgets/{widget_id}/survey-responses/{response_id}` | [Get one survey response](https://docs.agenticflow.studio/docs/api-reference/widgets/surveys/widgetGetSurveyResponse) |
 | GET | `/widget/admin/widgets/{widget_id}/surveys` | [List surveys](https://docs.agenticflow.studio/docs/api-reference/widgets/surveys/widgetListSurveys) |
 | POST | `/widget/admin/widgets/{widget_id}/surveys` | [Create survey](https://docs.agenticflow.studio/docs/api-reference/widgets/surveys/widgetCreateSurvey) |
 | DELETE | `/widget/admin/widgets/{widget_id}/surveys/{survey_id}` | [Soft-delete a survey](https://docs.agenticflow.studio/docs/api-reference/widgets/surveys/widgetDeleteSurvey) |

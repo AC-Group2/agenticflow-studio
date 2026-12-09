@@ -1236,7 +1236,7 @@ paths:
       tags:
       - Assistant
       summary: Update Assistant
-      description: $170
+      description: $172
       operationId: updateAssistant
       parameters:
       - name: assistantId
@@ -4847,7 +4847,7 @@ paths:
       tags:
       - Chat
       summary: Send message
-      description: $171
+      description: $173
       operationId: sendChatMessage
       requestBody:
         content:
@@ -4995,7 +4995,7 @@ paths:
       tags:
       - Chat
       summary: Get Chat Session Log Archive
-      description: $172
+      description: $174
       operationId: getChatSessionLogs
       parameters:
       - name: sessionId
@@ -6139,7 +6139,7 @@ paths:
       tags:
       - Audio Asset
       summary: Delete an Audio Asset
-      description: $173
+      description: $175
       operationId: deleteAudioAsset
       parameters:
       - name: assetId
@@ -8947,6 +8947,7 @@ paths:
       tags:
       - Messaging - Conversations
       summary: Send typing
+      description: "Show a typing indicator to the contact.\n\n- **Telegram** — shown for `durationSeconds`.\n- **WhatsApp** — shown on the contact's latest incoming message until\n  you reply or for 25 seconds (WhatsApp's limit, so `durationSeconds`\n  does not apply and the response reports 25), and that message is\n  marked as read. Refused with 422 `window_closed` while the 24-hour\n  customer-care window is closed, and `no_inbound_message` when there\n  is no incoming message to answer.\n- **SMS, email** — 422 `capability_not_supported`."
       operationId: sendMessagingTypingIndicator
       parameters:
       - name: conversation_id
@@ -12493,6 +12494,205 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /widget/admin/widgets/{widget_id}/survey-responses:
+    get:
+      tags:
+      - Widget - Admin
+      summary: List survey responses
+      description: 'Every rating visitors gave on this widget''s surveys, newest first:
+
+        the exact score with its scale, the comment, the rated conversation
+
+        (`sessionId` = chat session id) and the widget language.'
+      operationId: widgetListSurveyResponses
+      parameters:
+      - name: widget_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          title: Widget Id
+      - name: surveyId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Only this survey.
+          title: Surveyid
+        description: Only this survey.
+      - name: submittedAfter
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          description: Submitted at or after (ISO 8601).
+          title: Submittedafter
+        description: Submitted at or after (ISO 8601).
+      - name: submittedBefore
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          description: Submitted before (ISO 8601).
+          title: Submittedbefore
+        description: Submitted before (ISO 8601).
+      - name: minScore
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 5
+            minimum: 1
+          - type: 'null'
+          description: Lowest score, on the survey's own scale.
+          title: Minscore
+        description: Lowest score, on the survey's own scale.
+      - name: maxScore
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 5
+            minimum: 1
+          - type: 'null'
+          description: Highest score, on the survey's own scale (e.g. 2 = poor star ratings).
+          title: Maxscore
+        description: Highest score, on the survey's own scale (e.g. 2 = poor star ratings).
+      - name: hasComment
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          description: '`true` = only with a comment, `false` = only without.'
+          title: Hascomment
+        description: '`true` = only with a comment, `false` = only without.'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: '`nextCursor` from the previous page.'
+          title: Cursor
+        description: '`nextCursor` from the previous page.'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 200
+          minimum: 1
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope_SurveyResponsePage_'
+        '400':
+          description: Invalid request — malformed body or failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Authentication required — missing or invalid access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Forbidden — caller lacks the required permission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Resource not found in the caller's workspace.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Unprocessable entity — semantic validation failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /widget/admin/widgets/{widget_id}/survey-responses/{response_id}:
+    get:
+      tags:
+      - Widget - Admin
+      summary: Get one survey response
+      operationId: widgetGetSurveyResponse
+      parameters:
+      - name: widget_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          title: Widget Id
+      - name: response_id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          title: Response Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope_SurveyResponseRecord_'
+        '400':
+          description: Invalid request — malformed body or failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Authentication required — missing or invalid access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Forbidden — caller lacks the required permission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Resource not found in the caller's workspace.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /widget/admin/widgets/{widget_id}/audit-webhook-endpoints:
     post:
       tags:
@@ -13454,7 +13654,7 @@ paths:
       tags:
       - Billing - Invoices
       summary: Download an invoice as a JSON package
-      description: $174
+      description: $176
       operationId: downloadBillingInvoiceJson
       parameters:
       - name: invoice_id
@@ -13503,7 +13703,7 @@ paths:
       tags:
       - Billing - Invoices
       summary: Confirm an offline payment landed → credits the MC ledger
-      description: $175
+      description: $177
       operationId: markInvoicePaid
       parameters:
       - name: invoice_id
@@ -14423,7 +14623,7 @@ paths:
       tags:
       - Billing - Plan Switch
       summary: Switch an organization's plan
-      description: $176
+      description: $178
       operationId: switchOrgPlan
       parameters:
       - name: org_id
@@ -17136,6 +17336,52 @@ components:
       - data
       - message
       title: ApiEnvelope[SurveyAggregateResponse]
+    ApiEnvelope_SurveyResponsePage_:
+      properties:
+        statusCode:
+          type: integer
+          description: HTTP status code (mirrors the response status).
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/SurveyResponsePage'
+          - type: 'null'
+          description: Response payload.
+        message:
+          type: string
+          description: Human-readable status message.
+        success:
+          type: boolean
+          description: Always `true` for this envelope.
+          default: true
+      type: object
+      required:
+      - statusCode
+      - data
+      - message
+      title: ApiEnvelope[SurveyResponsePage]
+    ApiEnvelope_SurveyResponseRecord_:
+      properties:
+        statusCode:
+          type: integer
+          description: HTTP status code (mirrors the response status).
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/SurveyResponseRecord'
+          - type: 'null'
+          description: Response payload.
+        message:
+          type: string
+          description: Human-readable status message.
+        success:
+          type: boolean
+          description: Always `true` for this envelope.
+          default: true
+      type: object
+      required:
+      - statusCode
+      - data
+      - message
+      title: ApiEnvelope[SurveyResponseRecord]
     ApiEnvelope_SurveyResponseSchema_:
       properties:
         statusCode:
@@ -18542,7 +18788,7 @@ components:
       required:
       - id
       title: AssistantCallObject
-      description: $177
+      description: $179
     AssistantDestination:
       properties:
         type:
@@ -18745,7 +18991,7 @@ components:
           description: Surface a routing error. The message is logged; the call falls back to the assigned assistant.
       type: object
       title: AssistantRequestResponse
-      description: $178
+      description: $17a
     AssistantSortBy:
       type: string
       enum:
@@ -21558,7 +21804,7 @@ components:
           - additionalProperties: true
             type: object
           - type: 'null'
-          description: $179
+          description: $17b
           examples:
           - firstMessage: Hallo! Hier ist die SpringSale-Hotline.
             model:
@@ -21852,7 +22098,7 @@ components:
       - role
       - content
       title: CallMessageSchema
-      description: $17a
+      description: $17c
     CallMonitorURLs:
       properties:
         controlUrl:
@@ -24555,7 +24801,7 @@ components:
       - role
       - content
       title: ConversationMessage
-      description: $17b
+      description: $17d
     ConversationNote:
       properties:
         id:
@@ -25794,7 +26040,7 @@ components:
       - role
       - message
       title: EndOfCallMessage
-      description: $17c
+      description: $17e
     EndOfCallReportEvent:
       properties:
         id:
@@ -38732,6 +38978,82 @@ components:
       - name
       - promptText
       title: SurveyCreateRequest
+    SurveyResponsePage:
+      properties:
+        responses:
+          items:
+            $ref: '#/components/schemas/SurveyResponseRecord'
+          type: array
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Pass as `cursor` for the next page; `null` when there are no more.
+      type: object
+      required:
+      - responses
+      title: SurveyResponsePage
+    SurveyResponseRecord:
+      properties:
+        id:
+          type: string
+          description: Rating id.
+        widgetId:
+          type: string
+        surveyId:
+          type: string
+        surveyName:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: The survey's name in the dashboard.
+        scaleType:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 'Scale the visitor answered on: `stars_5`, `smileys_3` or `thumbs`.'
+        score:
+          type: integer
+          description: 'Exactly what the visitor gave: 1-5 stars, 1-3 smileys, thumbs 1 (down) / 2 (up).'
+        maxScore:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          description: 'Highest score on the scale: 5, 3 or 2.'
+        comment:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: The visitor's comment, if any (free text).
+        sessionId:
+          type: string
+          description: 'The rated conversation: the chat session id.'
+        visitorId:
+          type: string
+        contactId:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Set when the visitor was identified.
+        locale:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Widget language at the time (not recorded before December 2026).
+        submittedAt:
+          type: string
+          format: date-time
+      type: object
+      required:
+      - id
+      - widgetId
+      - surveyId
+      - score
+      - sessionId
+      - visitorId
+      - submittedAt
+      title: SurveyResponseRecord
+      description: One visitor rating, as the admin API and the export return it.
     SurveyResponseSchema:
       properties:
         id:
@@ -39873,7 +40195,7 @@ components:
       - call
       - toolCalls
       title: ToolCallEvent
-      description: $17d
+      description: $17f
     ToolCallEventCallContext:
       properties:
         id:
