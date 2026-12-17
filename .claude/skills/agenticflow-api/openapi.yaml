@@ -1236,7 +1236,7 @@ paths:
       tags:
       - Assistant
       summary: Update Assistant
-      description: $172
+      description: $173
       operationId: updateAssistant
       parameters:
       - name: assistantId
@@ -4847,7 +4847,7 @@ paths:
       tags:
       - Chat
       summary: Send message
-      description: $173
+      description: $174
       operationId: sendChatMessage
       requestBody:
         content:
@@ -4995,7 +4995,7 @@ paths:
       tags:
       - Chat
       summary: Get Chat Session Log Archive
-      description: $174
+      description: $175
       operationId: getChatSessionLogs
       parameters:
       - name: sessionId
@@ -6139,7 +6139,7 @@ paths:
       tags:
       - Audio Asset
       summary: Delete an Audio Asset
-      description: $175
+      description: $176
       operationId: deleteAudioAsset
       parameters:
       - name: assetId
@@ -6840,6 +6840,78 @@ paths:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '502':
           description: Upstream service returned an error or was unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /knowledge-base/{kbId}/search:
+    post:
+      tags:
+      - Knowledge Base
+      summary: Search a Knowledge Base
+      description: 'Run the search the assistant''s knowledge-base tool runs on a call.
+
+
+        Same embedding, same index and the knowledge base''s own `searchConfig`
+
+        (`topK`, `scoreThreshold`) unless the request overrides them. Results
+
+        come highest score first, with the full chunk text and its source. On a
+
+        call the assistant reads these chunks in this order up to about 2,000
+
+        tokens in total; a chunk that crosses that limit is shortened and the
+
+        rest are left out. 422 when nothing has been indexed yet; 404 outside
+
+        the caller''s organization.'
+      operationId: searchKnowledgeBase
+      parameters:
+      - name: kbId
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Kbid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope_SearchResponse_'
+        '400':
+          description: Invalid request — malformed body or failed validation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Authentication required — missing or invalid access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Forbidden — caller lacks the required permission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Resource not found in the caller's workspace.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Unprocessable entity — semantic validation failed.
           content:
             application/json:
               schema:
@@ -13654,7 +13726,7 @@ paths:
       tags:
       - Billing - Invoices
       summary: Download an invoice as a JSON package
-      description: $176
+      description: $177
       operationId: downloadBillingInvoiceJson
       parameters:
       - name: invoice_id
@@ -13703,7 +13775,7 @@ paths:
       tags:
       - Billing - Invoices
       summary: Confirm an offline payment landed → credits the MC ledger
-      description: $177
+      description: $178
       operationId: markInvoicePaid
       parameters:
       - name: invoice_id
@@ -14623,7 +14695,7 @@ paths:
       tags:
       - Billing - Plan Switch
       summary: Switch an organization's plan
-      description: $178
+      description: $179
       operationId: switchOrgPlan
       parameters:
       - name: org_id
@@ -17221,6 +17293,29 @@ components:
       - data
       - message
       title: ApiEnvelope[RevenueSummaryResponse]
+    ApiEnvelope_SearchResponse_:
+      properties:
+        statusCode:
+          type: integer
+          description: HTTP status code (mirrors the response status).
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/SearchResponse'
+          - type: 'null'
+          description: Response payload.
+        message:
+          type: string
+          description: Human-readable status message.
+        success:
+          type: boolean
+          description: Always `true` for this envelope.
+          default: true
+      type: object
+      required:
+      - statusCode
+      - data
+      - message
+      title: ApiEnvelope[SearchResponse]
     ApiEnvelope_SendMessageResponse_:
       properties:
         statusCode:
@@ -18788,7 +18883,7 @@ components:
       required:
       - id
       title: AssistantCallObject
-      description: $179
+      description: $17a
     AssistantDestination:
       properties:
         type:
@@ -18991,7 +19086,7 @@ components:
           description: Surface a routing error. The message is logged; the call falls back to the assigned assistant.
       type: object
       title: AssistantRequestResponse
-      description: $17a
+      description: $17b
     AssistantSortBy:
       type: string
       enum:
@@ -21804,7 +21899,7 @@ components:
           - additionalProperties: true
             type: object
           - type: 'null'
-          description: $17b
+          description: $17c
           examples:
           - firstMessage: Hallo! Hier ist die SpringSale-Hotline.
             model:
@@ -22098,7 +22193,7 @@ components:
       - role
       - content
       title: CallMessageSchema
-      description: $17c
+      description: $17d
     CallMonitorURLs:
       properties:
         controlUrl:
@@ -24801,7 +24896,7 @@ components:
       - role
       - content
       title: ConversationMessage
-      description: $17d
+      description: $17e
     ConversationNote:
       properties:
         id:
@@ -25457,7 +25552,10 @@ components:
         model:
           anyOf:
           - type: string
-            const: deepslate-default
+            enum:
+            - deepslate-default
+            - opal-v2.1
+            - opal-v3.0-preview
           - type: 'null'
         voice:
           anyOf:
@@ -26040,7 +26138,7 @@ components:
       - role
       - message
       title: EndOfCallMessage
-      description: $17e
+      description: $17f
     EndOfCallReportEvent:
       properties:
         id:
@@ -27337,8 +27435,9 @@ components:
             - gemini-3.1-flash-live-preview
             - gemini-live-2.5-flash-native-audio
             - gemini-3.8-live
+            - gemini-4-live
           - type: 'null'
-          description: Model id. `gemini-3.8-live` needs a Gemini API key — with a service-account credential the call runs on `gemini-live-2.5-flash-native-audio` instead — and with it `language`, `affectiveDialog`, `proactivity` and `thinkingConfig` have no effect.
+          description: Model id. `gemini-3.8-live` and `gemini-4-live` need a Gemini API key — with a service-account credential the call runs on `gemini-live-2.5-flash-native-audio` instead — and with it `language`, `affectiveDialog`, `proactivity` and `thinkingConfig` have no effect.
         voice:
           anyOf:
           - type: string
@@ -37391,6 +37490,92 @@ components:
       type: object
       title: SearchConfigSchema
       description: Search / retrieval configuration (request shape).
+    SearchRequest:
+      properties:
+        query:
+          type: string
+          minLength: 1
+          description: What to search for, in natural language.
+        topK:
+          anyOf:
+          - type: integer
+            maximum: 50
+            minimum: 1
+          - type: 'null'
+          description: 'Most chunks to return (1-50). Left out: the knowledge base''s `searchConfig.topK`.'
+        scoreThreshold:
+          anyOf:
+          - type: number
+            maximum: 1
+            minimum: 0
+          - type: 'null'
+          description: 'Lowest similarity score a chunk needs to be returned (0-1). Left out: the knowledge base''s `searchConfig.scoreThreshold`.'
+      additionalProperties: false
+      type: object
+      required:
+      - query
+      title: SearchRequest
+      description: 'Search a knowledge base.
+
+
+        `topK` and `scoreThreshold` are optional. Leave them out and the
+
+        knowledge base''s own `searchConfig` applies — the same settings the
+
+        assistant uses on a call. Send them to override for this search only.'
+    SearchResponse:
+      properties:
+        results:
+          items:
+            $ref: '#/components/schemas/SearchResult'
+          type: array
+          description: Matching chunks, highest score first.
+        query:
+          type: string
+          description: The query as sent.
+        totalResults:
+          type: integer
+          description: Number of results returned.
+      additionalProperties: false
+      type: object
+      required:
+      - query
+      - totalResults
+      title: SearchResponse
+      description: Search results.
+    SearchResult:
+      properties:
+        chunkId:
+          type: string
+          description: ID of the chunk.
+        content:
+          type: string
+          description: Full text of the chunk.
+        score:
+          type: number
+          maximum: 1
+          minimum: 0
+          description: Similarity to the query (0-1); higher is closer.
+        sourceName:
+          type: string
+          description: File name or URL the chunk comes from.
+        sourceType:
+          type: string
+          description: '`file` or `url`.'
+        chunkIndex:
+          type: integer
+          description: Position of the chunk within its source, starting at 0.
+      additionalProperties: false
+      type: object
+      required:
+      - chunkId
+      - content
+      - score
+      - sourceName
+      - sourceType
+      - chunkIndex
+      title: SearchResult
+      description: One matching chunk.
     SendMessageRequest:
       properties:
         channelId:
@@ -40195,7 +40380,7 @@ components:
       - call
       - toolCalls
       title: ToolCallEvent
-      description: $17f
+      description: $180
     ToolCallEventCallContext:
       properties:
         id:

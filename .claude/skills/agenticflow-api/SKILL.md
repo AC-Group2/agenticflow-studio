@@ -7,7 +7,7 @@ description: Use when calling, integrating, or debugging the AgenticFlow API (ap
 
 ## Overview
 
-Complete reference for the AgenticFlow Voice AI Platform API — build AI agents for voice, telephony, messaging, and conversational interfaces. **222 REST endpoints + 17 outbound webhook events**, snapshotted from https://docs.agenticflow.studio/docs/api-reference (2026-12-09).
+Complete reference for the AgenticFlow Voice AI Platform API — build AI agents for voice, telephony, messaging, and conversational interfaces. **223 REST endpoints + 17 outbound webhook events**, snapshotted from https://docs.agenticflow.studio/docs/api-reference (2026-12-17).
 
 - **Base URL:** `https://api.agenticflow.studio`
 - **Auth:** `X-Api-Key: <workspace key>` header on every request (create under Workspace → Settings → API Keys; keys are scoped to one workspace)
@@ -15,7 +15,7 @@ Complete reference for the AgenticFlow Voice AI Platform API — build AI agents
 
 ## Finding the right endpoint
 
-1. **[endpoints.md](endpoints.md)** — all 222 endpoints as method/path/summary tables, grouped by category. Each summary links to its official doc page; fetch `https://docs.agenticflow.studio/llm-content/<page-path>` (same path, no `/docs` prefix) instead of the linked URL to get clean markdown via curl/WebFetch.
+1. **[endpoints.md](endpoints.md)** — all 223 endpoints as method/path/summary tables, grouped by category. Each summary links to its official doc page; fetch `https://docs.agenticflow.studio/llm-content/<page-path>` (same path, no `/docs` prefix) instead of the linked URL to get clean markdown via curl/WebFetch.
 2. **[openapi.yaml](openapi.yaml)** — the full OpenAPI 3.2 spec (request/response schemas, params, enums). Grep for the path, e.g. `grep -n "  /messaging/messages:" openapi.yaml`, then read that region.
 3. **Live doc index:** https://docs.agenticflow.studio/llms.txt lists every doc page including guides (messaging billing/quickstart, SIP trunk setup/troubleshooting, widget identity/installation, changelog).
 
@@ -31,7 +31,7 @@ Complete reference for the AgenticFlow Voice AI Platform API — build AI agents
 | SIP Trunk | 6 | Gateways, digest auth, REGISTER mode, credential clearing |
 | Chat | 9 | Sessions, buffered/streaming messages, operator injection |
 | File | 4 | Upload/list/get/delete knowledge-base documents |
-| Knowledge Base | 8 | CRUD + sources + re-sync |
+| Knowledge Base | 9 | CRUD + sources + re-sync + search |
 | Folders | 5 | Organize resources by `resourceType` |
 | Billing - Invoices | 4 | List/get invoices, download frozen JSON package, admin-only manual mark-paid |
 | Messaging | 76 | Channels + signing-secret rotation, onboarding (WhatsApp/Telegram/SMS/email), WhatsApp templates, sends (polymorphic), batches, conversations, contacts, quick replies, opt-outs/consent (TCPA), webhook-delivery debug, media |
@@ -220,6 +220,13 @@ When a team member takes a conversation over in the dashboard, `ConversationResp
 
 `startedAt` on a call's `recording` object (`CallResponse.recording`, same shape in the `end-of-call-report` webhook) is only set when the recording began **mid-call** — e.g. at a transfer into an assistant that records. It's `null` when the recording covers the whole call from the start, so don't treat `null` as "unknown start time."
 
+## Knowledge base search — `POST /knowledge-base/{kbId}/search`
+
+Runs the exact same retrieval the assistant's knowledge-base tool runs during a live call — same embedding, same index, and by default the knowledge base's own `searchConfig` (`topK`, `scoreThreshold`); pass `query`/`topK`/`scoreThreshold` in the body to override per-request. Results come back highest-score-first with full chunk text + source.
+
+- Not a preview of what the assistant *will* say — it's the raw ranked-chunk retrieval. On a real call, the assistant only reads the chunks up to a ~2,000-token budget in this order; a chunk that crosses the budget is shortened and everything after it is dropped. Don't assume the full result list all made it into context on a call.
+- `422` if the knowledge base hasn't finished indexing yet (no sources ingested). `404` if `kbId` belongs to a different organization than the caller's.
+
 ## Common mistakes
 
 - Guessing field names from memory instead of grepping `openapi.yaml` — schemas here are the source of truth.
@@ -243,6 +250,7 @@ When a team member takes a conversation over in the dashboard, `ConversationResp
 - `TransferPlan.message` oder `TransferPlan.timeout` setzen und eine Wirkung erwarten — beide Felder werden ignoriert; die Caller-Ansage kommt aus dem `message` der Destination, das Konsultations-Timeout ist bei warmen Transfers fest 180s (Ringing wird über `dialTimeout` begrenzt).
 - Nach einer manuellen Übernahme (`assignedToUserId` gesetzt) weiter automatisiert per API-Key senden und `409 conversation_assigned` übersehen — Template-Sends sind davon ausgenommen; für normale Sends `ignoreAssignment: true` setzen, falls die Automation trotzdem senden soll.
 - `recording.startedAt` als fehlend/Fehler interpretieren — `null` heißt nur, dass die Aufnahme den gesamten Call abdeckt; gesetzt ist es nur, wenn die Aufnahme erst bei einem Transfer mitten im Call begann.
+- `POST /knowledge-base/{kbId}/search`-Ergebnisse 1:1 als das behandeln, was der Assistant im Call sieht — der Assistant liest die Chunks nur bis zu einem ~2.000-Token-Budget; spätere Treffer der Liste landen nie im Kontext.
 - Ein `replaced`/`dropped` Ergebnis von `POST .../guardrails/test` als Beweis für das Live-Verhalten eines Calls nehmen — der Test simuliert immer `enforce`; steht der jeweilige Check beim Assistant auf `monitor`, würde der Satz im echten Call trotzdem gesprochen.
 - Annehmen, Guardrails-Zähler in `GET .../guardrails/summary` seien reine Call-Zahlen — die Chat-Session-Zahlen stecken separat im verschachtelten `chat`-Objekt und müssen dort gelesen werden.
 - `handoffFirstMessage` oder `handoffModelGeneratedInstruction` auf `""` setzen und erwarten, dass der Assistant beim Handoff schweigt — ein Leerstring löscht nur den Override (Fallback auf `firstMessage`/Standardinstruktion); für Schweigen `handoffFirstMessageMode: assistant-waits-for-user` setzen.

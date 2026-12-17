@@ -43,7 +43,7 @@ Full request/response schemas: grep `openapi.yaml` in this skill directory for t
 | DELETE | `/file/{fileId}` | [Delete a File](https://docs.agenticflow.studio/docs/api-reference/knowledge/files/deleteFile) |
 | GET | `/file/{fileId}` | [Get File](https://docs.agenticflow.studio/docs/api-reference/knowledge/files/getFile) |
 
-## Knowledge Base (8 endpoints)
+## Knowledge Base (9 endpoints)
 
 | Method | Path | Summary |
 |---|---|---|
@@ -52,6 +52,7 @@ Full request/response schemas: grep `openapi.yaml` in this skill directory for t
 | DELETE | `/knowledge-base/{kbId}` | [Delete knowledge base](https://docs.agenticflow.studio/docs/api-reference/knowledge/knowledge-bases/deleteKnowledgeBase) |
 | GET | `/knowledge-base/{kbId}` | [Get Knowledge Base](https://docs.agenticflow.studio/docs/api-reference/knowledge/knowledge-bases/getKnowledgeBase) |
 | PATCH | `/knowledge-base/{kbId}` | [Update knowledge base](https://docs.agenticflow.studio/docs/api-reference/knowledge/knowledge-bases/updateKnowledgeBase) |
+| POST | `/knowledge-base/{kbId}/search` | [Search a Knowledge Base](https://docs.agenticflow.studio/docs/api-reference/knowledge/knowledge-bases/searchKnowledgeBase) |
 | POST | `/knowledge-base/{kbId}/sources` | [Add source](https://docs.agenticflow.studio/docs/api-reference/knowledge/knowledge-bases/addKnowledgeBaseSource) |
 | DELETE | `/knowledge-base/{kbId}/sources/{sourceId}` | [Remove source](https://docs.agenticflow.studio/docs/api-reference/knowledge/knowledge-bases/removeKnowledgeBaseSource) |
 | POST | `/knowledge-base/{kbId}/sync` | [Re-Sync All Sources](https://docs.agenticflow.studio/docs/api-reference/knowledge/knowledge-bases/syncKnowledgeBase) |
