@@ -388,6 +388,19 @@ Full request/response schemas: grep `openapi.yaml` in this skill directory for t
 | GET | `/management/tenant/overview` | [Every customer's status, usage and workflow count in one call](https://docs.agenticflow.studio/docs/api-reference/organizations/reporting/getTenantOverview) |
 | GET | `/management/tenant/workflows/summary` | [Workflow counts across every organization under the tenant](https://docs.agenticflow.studio/docs/api-reference/organizations/reporting/getTenantWorkflowSummary) |
 
+## Management - Tenants (1 endpoints)
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/management/tenant/settings` | [Get your tenant settings](https://docs.agenticflow.studio/docs/api-reference/organizations/tenant/getTenantSettings) |
+
+## Users (2 endpoints)
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/auth/users` | [List users](https://docs.agenticflow.studio/docs/api-reference/organizations/users/listUsers) |
+| GET | `/auth/users/{user_id}` | [Get a user](https://docs.agenticflow.studio/docs/api-reference/organizations/users/getUser) |
+
 ## Outbound Webhooks (17 events)
 
 Platform → your server. Subscribe via `assistant.webhookEvents`; function-tool calls go to the tool's own `server.url`. Overview: https://docs.agenticflow.studio/docs/api-reference/webhook-events

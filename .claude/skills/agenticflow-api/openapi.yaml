@@ -37,7 +37,9 @@ tags:
 - name: Chat
 - name: Management - Organizations
 - name: Management - Tenant Overview
+- name: Management - Tenants
 - name: Messaging
+- name: Users
 paths:
   /management/tenant/organizations:
     post:
@@ -1236,7 +1238,7 @@ paths:
       tags:
       - Assistant
       summary: Update Assistant
-      description: $173
+      description: $176
       operationId: updateAssistant
       parameters:
       - name: assistantId
@@ -4847,7 +4849,7 @@ paths:
       tags:
       - Chat
       summary: Send message
-      description: $174
+      description: $177
       operationId: sendChatMessage
       requestBody:
         content:
@@ -4995,7 +4997,7 @@ paths:
       tags:
       - Chat
       summary: Get Chat Session Log Archive
-      description: $175
+      description: $178
       operationId: getChatSessionLogs
       parameters:
       - name: sessionId
@@ -6139,7 +6141,7 @@ paths:
       tags:
       - Audio Asset
       summary: Delete an Audio Asset
-      description: $176
+      description: $179
       operationId: deleteAudioAsset
       parameters:
       - name: assetId
@@ -13726,7 +13728,7 @@ paths:
       tags:
       - Billing - Invoices
       summary: Download an invoice as a JSON package
-      description: $177
+      description: $17a
       operationId: downloadBillingInvoiceJson
       parameters:
       - name: invoice_id
@@ -13775,7 +13777,7 @@ paths:
       tags:
       - Billing - Invoices
       summary: Confirm an offline payment landed → credits the MC ledger
-      description: $178
+      description: $17b
       operationId: markInvoicePaid
       parameters:
       - name: invoice_id
@@ -14695,7 +14697,7 @@ paths:
       tags:
       - Billing - Plan Switch
       summary: Switch an organization's plan
-      description: $179
+      description: $17c
       operationId: switchOrgPlan
       parameters:
       - name: org_id
@@ -14755,6 +14757,188 @@ paths:
                 $ref: '#/components/schemas/HTTPValidationError'
         '503':
           description: Error 503.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /auth/users:
+    get:
+      tags:
+      - Users
+      summary: List users
+      description: 'List the people who can sign in to your workspace — name, email,
+
+        status and role — newest first. Invited users who have not accepted
+
+        yet are included (status `invited`).
+
+
+        An organization key lists its organization''s members. A tenant key
+
+        lists the tenant''s own users, or, with `organizationId`, the members
+
+        of one of its organizations. Read only: inviting, changing and
+
+        removing users stays in the dashboard. Needs the `user.view`
+
+        permission.'
+      operationId: listUsers
+      parameters:
+      - name: skip
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Skip
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 'Only users with this status: active, invited or disabled'
+          title: Status
+        description: 'Only users with this status: active, invited or disabled'
+      - name: organizationId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 'Tenant callers: list the members of this organization of your tenant instead of the tenant''s own users. Organization callers may only name their own organization.'
+          title: Organizationid
+        description: 'Tenant callers: list the members of this organization of your tenant instead of the tenant''s own users. Organization callers may only name their own organization.'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope_UserListResponse_'
+        '401':
+          description: Authentication required — missing or invalid access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Forbidden — caller lacks the required permission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Resource not found in the caller's workspace.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /auth/users/{user_id}:
+    get:
+      tags:
+      - Users
+      summary: Get a user
+      description: 'One user of your workspace, with their roles in it. A tenant key
+
+        can read any user of its tenant, including organization members; an
+
+        organization key only its own organization''s members (403 otherwise).
+
+        Needs the `user.view` permission.'
+      operationId: getUser
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: User Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiEnvelope_UserDetail_'
+        '401':
+          description: Authentication required — missing or invalid access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Forbidden — caller lacks the required permission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Resource not found in the caller's workspace.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /management/tenant/settings:
+    get:
+      tags:
+      - Management - Tenants
+      summary: Get your tenant settings
+      description: 'Get current tenant''s settings.
+
+
+        Also reachable with a tenant API key holding `tenant.settings.view`
+
+        (the permission was grantable and documented, but every route behind
+
+        it was dashboard-only, so such a key got 401). Read only; the PATCH
+
+        routes stay dashboard-only.'
+      operationId: getTenantSettings
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '401':
+          description: Authentication required — missing or invalid access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Forbidden — caller lacks the required permission.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Resource not found in the caller's workspace.
           content:
             application/json:
               schema:
@@ -15094,6 +15278,203 @@ webhooks:
               schema: {}
 components:
   schemas:
+    ApiEnvelope_UserDetail_:
+      properties:
+        statusCode:
+          type: integer
+          description: HTTP status code (mirrors the response status).
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/UserDetail'
+          - type: 'null'
+          description: Response payload.
+        message:
+          type: string
+          description: Human-readable status message.
+        success:
+          type: boolean
+          description: Always `true` for this envelope.
+          default: true
+      type: object
+      required:
+      - statusCode
+      - data
+      - message
+      title: ApiEnvelope[UserDetail]
+    ApiEnvelope_UserListResponse_:
+      properties:
+        statusCode:
+          type: integer
+          description: HTTP status code (mirrors the response status).
+        data:
+          anyOf:
+          - $ref: '#/components/schemas/UserListResponse'
+          - type: 'null'
+          description: Response payload.
+        message:
+          type: string
+          description: Human-readable status message.
+        success:
+          type: boolean
+          description: Always `true` for this envelope.
+          default: true
+      type: object
+      required:
+      - statusCode
+      - data
+      - message
+      title: ApiEnvelope[UserListResponse]
+    UserDetail:
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+          description: 'Account status: `active`, `invited` (invitation not accepted yet) or `disabled`'
+        profile:
+          $ref: '#/components/schemas/UserProfileDetail'
+        roleBindings:
+          items:
+            $ref: '#/components/schemas/UserRoleSummary'
+          type: array
+          description: The user's roles in the caller's workspace
+        is2FAEnabled:
+          type: boolean
+          description: Two-factor sign-in is set up
+        createdAt:
+          anyOf:
+          - type: string
+          - type: 'null'
+        updatedAt:
+          anyOf:
+          - type: string
+          - type: 'null'
+      type: object
+      required:
+      - id
+      - email
+      - status
+      - profile
+      - is2FAEnabled
+      title: UserDetail
+    UserListResponse:
+      properties:
+        users:
+          items:
+            $ref: '#/components/schemas/UserSummary'
+          type: array
+        totalCount:
+          type: integer
+        skip:
+          type: integer
+        limit:
+          type: integer
+      type: object
+      required:
+      - users
+      - totalCount
+      - skip
+      - limit
+      title: UserListResponse
+    UserProfileDetail:
+      properties:
+        firstName:
+          anyOf:
+          - type: string
+          - type: 'null'
+        lastName:
+          anyOf:
+          - type: string
+          - type: 'null'
+        displayName:
+          anyOf:
+          - type: string
+          - type: 'null'
+        phoneNumber:
+          anyOf:
+          - type: string
+          - type: 'null'
+      type: object
+      title: UserProfileDetail
+    UserProfileSummary:
+      properties:
+        firstName:
+          anyOf:
+          - type: string
+          - type: 'null'
+        lastName:
+          anyOf:
+          - type: string
+          - type: 'null'
+        displayName:
+          anyOf:
+          - type: string
+          - type: 'null'
+      type: object
+      title: UserProfileSummary
+    UserRoleSummary:
+      properties:
+        roleId:
+          type: string
+          description: Role id
+        roleName:
+          type: string
+          description: Role name, e.g. Administrator, Member
+        scopeType:
+          type: string
+          enum:
+          - platform
+          - tenant
+          - organization
+          description: 'Where the role applies: the tenant itself or one organization'
+        scopeResourceId:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Id of the tenant or organization the role applies to
+      type: object
+      required:
+      - roleId
+      - roleName
+      - scopeType
+      title: UserRoleSummary
+    UserSummary:
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+          description: 'Account status: `active`, `invited` (invitation not accepted yet) or `disabled`'
+        profile:
+          $ref: '#/components/schemas/UserProfileSummary'
+        roleBindings:
+          items:
+            $ref: '#/components/schemas/UserRoleSummary'
+          type: array
+          description: The user's roles in the caller's workspace
+        is2FAEnabled:
+          type: boolean
+          description: Two-factor sign-in is set up
+        createdAt:
+          anyOf:
+          - type: string
+          - type: 'null'
+        updatedAt:
+          anyOf:
+          - type: string
+          - type: 'null'
+      type: object
+      required:
+      - id
+      - email
+      - status
+      - profile
+      - is2FAEnabled
+      title: UserSummary
     AddFileSource:
       properties:
         type:
@@ -18883,7 +19264,7 @@ components:
       required:
       - id
       title: AssistantCallObject
-      description: $17a
+      description: $17d
     AssistantDestination:
       properties:
         type:
@@ -19086,7 +19467,7 @@ components:
           description: Surface a routing error. The message is logged; the call falls back to the assigned assistant.
       type: object
       title: AssistantRequestResponse
-      description: $17b
+      description: $17e
     AssistantSortBy:
       type: string
       enum:
@@ -21899,7 +22280,7 @@ components:
           - additionalProperties: true
             type: object
           - type: 'null'
-          description: $17c
+          description: $17f
           examples:
           - firstMessage: Hallo! Hier ist die SpringSale-Hotline.
             model:
@@ -22193,7 +22574,7 @@ components:
       - role
       - content
       title: CallMessageSchema
-      description: $17d
+      description: $180
     CallMonitorURLs:
       properties:
         controlUrl:
@@ -24896,7 +25277,7 @@ components:
       - role
       - content
       title: ConversationMessage
-      description: $17e
+      description: $181
     ConversationNote:
       properties:
         id:
@@ -26138,7 +26519,7 @@ components:
       - role
       - message
       title: EndOfCallMessage
-      description: $17f
+      description: $182
     EndOfCallReportEvent:
       properties:
         id:
@@ -40380,7 +40761,7 @@ components:
       - call
       - toolCalls
       title: ToolCallEvent
-      description: $180
+      description: $183
     ToolCallEventCallContext:
       properties:
         id:

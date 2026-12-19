@@ -7,7 +7,7 @@ description: Use when calling, integrating, or debugging the AgenticFlow API (ap
 
 ## Overview
 
-Complete reference for the AgenticFlow Voice AI Platform API — build AI agents for voice, telephony, messaging, and conversational interfaces. **223 REST endpoints + 17 outbound webhook events**, snapshotted from https://docs.agenticflow.studio/docs/api-reference (2026-12-17).
+Complete reference for the AgenticFlow Voice AI Platform API — build AI agents for voice, telephony, messaging, and conversational interfaces. **226 REST endpoints + 17 outbound webhook events**, snapshotted from https://docs.agenticflow.studio/docs/api-reference (2026-12-19).
 
 - **Base URL:** `https://api.agenticflow.studio`
 - **Auth:** `X-Api-Key: <workspace key>` header on every request (create under Workspace → Settings → API Keys; keys are scoped to one workspace)
@@ -15,7 +15,7 @@ Complete reference for the AgenticFlow Voice AI Platform API — build AI agents
 
 ## Finding the right endpoint
 
-1. **[endpoints.md](endpoints.md)** — all 223 endpoints as method/path/summary tables, grouped by category. Each summary links to its official doc page; fetch `https://docs.agenticflow.studio/llm-content/<page-path>` (same path, no `/docs` prefix) instead of the linked URL to get clean markdown via curl/WebFetch.
+1. **[endpoints.md](endpoints.md)** — all 226 endpoints as method/path/summary tables, grouped by category. Each summary links to its official doc page; fetch `https://docs.agenticflow.studio/llm-content/<page-path>` (same path, no `/docs` prefix) instead of the linked URL to get clean markdown via curl/WebFetch.
 2. **[openapi.yaml](openapi.yaml)** — the full OpenAPI 3.2 spec (request/response schemas, params, enums). Grep for the path, e.g. `grep -n "  /messaging/messages:" openapi.yaml`, then read that region.
 3. **Live doc index:** https://docs.agenticflow.studio/llms.txt lists every doc page including guides (messaging billing/quickstart, SIP trunk setup/troubleshooting, widget identity/installation, changelog).
 
@@ -39,6 +39,8 @@ Complete reference for the AgenticFlow Voice AI Platform API — build AI agents
 | Audio Asset | 4 | CRUD for the org's background-sound / audio library, incl. built-in system sounds |
 | Management - Organizations | 8 | CRUD for organizations under a tenant + per-org API-key issue/list/revoke |
 | Management - Tenant Overview | 3 | Cross-org tenant status/usage rollups and workflow counts |
+| Management - Tenants | 1 | Tenant settings (read-only; PATCH stays dashboard-only) |
+| Users | 2 | List/get workspace users; scope depends on key type (org vs tenant) |
 | Billing - Plans | 5 | Org plan catalog, assignment, assignment preview, pricing-policy lookup |
 | Billing - Plan Switch | 1 | Switch an organization's plan |
 | Billing - Status | 2 | Suspend/reactivate an organization |
@@ -227,6 +229,20 @@ Runs the exact same retrieval the assistant's knowledge-base tool runs during a 
 - Not a preview of what the assistant *will* say — it's the raw ranked-chunk retrieval. On a real call, the assistant only reads the chunks up to a ~2,000-token budget in this order; a chunk that crosses the budget is shortened and everything after it is dropped. Don't assume the full result list all made it into context on a call.
 - `422` if the knowledge base hasn't finished indexing yet (no sources ingested). `404` if `kbId` belongs to a different organization than the caller's.
 
+## Workspace users — `GET /auth/users` / `GET /auth/users/{user_id}`
+
+Read-only lookup of the people who can sign in to a workspace (name, email, status, roles) — inviting, editing and removing users stays dashboard-only. Needs `user.view`.
+
+- **Scope depends on the key type, not on a parameter you control**: an organization API key only ever sees its own organization's members. A tenant API key sees the tenant's own users by default, or — by passing `organizationId` — the members of one of its organizations. An organization key passing `organizationId` for any org other than its own gets `403`, not that org's users.
+- `GET /auth/users` includes invited-but-not-yet-accepted users (`status: invited`), not just active ones; filter with `status` (`active`/`invited`/`disabled`) if you only want one state.
+- `GET /auth/users/{user_id}`: a tenant key can read any user of its tenant, including organization members; an organization key is limited to its own organization's members (`403` otherwise).
+
+## Tenant settings — `GET /management/tenant/settings`
+
+Read-only; there is no corresponding `PATCH` in the API — changing tenant settings stays dashboard-only, even though `tenant.settings.view` is a real, assignable permission.
+
+- Previously `tenant.settings.view` was grantable and documented but every route behind it was dashboard-only, so a tenant key holding it got `401` everywhere. This endpoint is the first (and currently only) API route that actually honors it.
+
 ## Common mistakes
 
 - Guessing field names from memory instead of grepping `openapi.yaml` — schemas here are the source of truth.
@@ -257,3 +273,5 @@ Runs the exact same retrieval the assistant's knowledge-base tool runs during a 
 - Nach `DELETE /folders/{folderId}` mit `cascade=false` erwarten, dass die eigenen Items des Folders ungebunden (`folderId: null`) sind — sie landen stattdessen eine Ebene höher (im Parent-Folder bzw. in der Root-Liste); Subfolder werden dabei zu Top-Level-Foldern und behalten ihre Items.
 - Beim Löschen der letzten Telefonnummer eines Twilio-Accounts erwarten, dass die geteilte SIP-Credential-Liste mitgelöscht wird — sie wird nur entfernt, wenn sie (Legacy-Fall) nicht von anderen Nummern des Accounts geteilt wird.
 - `holdUnchecked: true` setzen und erwarten, dass ein zu langsamer Check einfach wie bisher `failedOpen` zählt — der Satz wird stattdessen zurückgehalten und per Fact-Line ersetzt, gezählt in `held`, nicht in `failedOpen`/`hits`/`replaced`/`dropped`.
+- Als Org-API-Key eine fremde `organizationId` an `GET /auth/users` übergeben und eine Nutzerliste erwarten — es kommt `403`; ein Org-Key sieht ausschließlich die eigene Organisation, unabhängig vom Parameter.
+- `GET /management/tenant/settings` für Schreibzugriff halten, weil `tenant.settings.view` existiert — die Permission deckt nur dieses Read-Only-GET ab; Änderungen bleiben Dashboard-only.
