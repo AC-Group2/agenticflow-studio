@@ -7,7 +7,7 @@ description: Use when calling, integrating, or debugging the AgenticFlow API (ap
 
 ## Overview
 
-Complete reference for the AgenticFlow Voice AI Platform API — build AI agents for voice, telephony, messaging, and conversational interfaces. **226 REST endpoints + 17 outbound webhook events**, snapshotted from https://docs.agenticflow.studio/docs/api-reference (2026-12-19).
+Complete reference for the AgenticFlow Voice AI Platform API — build AI agents for voice, telephony, messaging, and conversational interfaces. **226 REST endpoints + 17 outbound webhook events**, snapshotted from https://docs.agenticflow.studio/docs/api-reference (2026-12-21).
 
 - **Base URL:** `https://api.agenticflow.studio`
 - **Auth:** `X-Api-Key: <workspace key>` header on every request (create under Workspace → Settings → API Keys; keys are scoped to one workspace)
@@ -275,3 +275,4 @@ Read-only; there is no corresponding `PATCH` in the API — changing tenant sett
 - `holdUnchecked: true` setzen und erwarten, dass ein zu langsamer Check einfach wie bisher `failedOpen` zählt — der Satz wird stattdessen zurückgehalten und per Fact-Line ersetzt, gezählt in `held`, nicht in `failedOpen`/`hits`/`replaced`/`dropped`.
 - Als Org-API-Key eine fremde `organizationId` an `GET /auth/users` übergeben und eine Nutzerliste erwarten — es kommt `403`; ein Org-Key sieht ausschließlich die eigene Organisation, unabhängig vom Parameter.
 - `GET /management/tenant/settings` für Schreibzugriff halten, weil `tenant.settings.view` existiert — die Permission deckt nur dieses Read-Only-GET ab; Änderungen bleiben Dashboard-only.
+- `GET /chat/session` mit `?assistantId=a,b` oder `?source=widget,whatsapp` aufrufen und mehrere Treffer erwarten — beide Filter sind jetzt Arrays, aber nur per wiederholtem Query-Parameter (`?assistantId=a&assistantId=b`), nicht komma-separiert.

@@ -4480,9 +4480,33 @@ paths:
         required: false
         schema:
           anyOf:
-          - type: string
+          - type: array
+            items:
+              type: string
+            maxItems: 100
           - type: 'null'
+          description: Only sessions of these assistants. Repeat the parameter for several (`?assistantId=a&assistantId=b`); any of them matches.
           title: Assistantid
+        description: Only sessions of these assistants. Repeat the parameter for several (`?assistantId=a&assistantId=b`); any of them matches.
+      - name: source
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: array
+            items:
+              enum:
+              - widget
+              - whatsapp
+              - telegram
+              - email
+              - sms
+              - api
+              type: string
+          - type: 'null'
+          description: Only sessions from these sources. Repeat the parameter for several (`?source=widget&source=whatsapp`); any of them matches. `widget` = a website widget, `whatsapp` / `telegram` / `email` / `sms` = a connected messaging channel of that type, `api` = created through the chat API.
+          title: Source
+        description: Only sessions from these sources. Repeat the parameter for several (`?source=widget&source=whatsapp`); any of them matches. `widget` = a website widget, `whatsapp` / `telegram` / `email` / `sms` = a connected messaging channel of that type, `api` = created through the chat API.
       - name: status
         in: query
         required: false
@@ -24321,6 +24345,18 @@ components:
           anyOf:
           - type: string
           - type: 'null'
+        source:
+          anyOf:
+          - type: string
+            enum:
+            - widget
+            - whatsapp
+            - telegram
+            - email
+            - sms
+            - api
+          - type: 'null'
+          description: 'Where the session came from: `widget` (a website widget), `whatsapp` / `telegram` / `email` / `sms` (a connected messaging channel of that type) or `api` (created through the chat API).'
         status:
           type: string
           enum:
