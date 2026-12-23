@@ -27853,8 +27853,9 @@ components:
             - gemini-live-2.5-flash-native-audio
             - gemini-3.8-live
             - gemini-4-live
+            - gemini-live-1
           - type: 'null'
-          description: Model id. `gemini-3.8-live` and `gemini-4-live` need a Gemini API key — with a service-account credential the call runs on `gemini-live-2.5-flash-native-audio` instead — and with it `language`, `affectiveDialog`, `proactivity` and `thinkingConfig` have no effect.
+          description: Model id. `gemini-3.8-live`, `gemini-4-live` and `gemini-live-1` need a Gemini API key — with a service-account credential the call runs on `gemini-live-2.5-flash-native-audio` instead — and with it `language`, `affectiveDialog`, `proactivity` and `thinkingConfig` have no effect.
         voice:
           anyOf:
           - type: string
